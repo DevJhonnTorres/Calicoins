@@ -4,145 +4,147 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CaliCoins QR Transfer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg barra-superior-govco" aria-label="Barra superior">
-        <a href="https://www.gov.co/" target="_blank" aria-label="Portal del Estado Colombiano - GOV.CO"></a>
-        <button class="idioma-icon-barra-superior-govco float-right" aria-label="Button to change the language of the page to English"></button>
-      </nav>
-      <div class="container-logo-header-govco">
-        <span class="logo-header-govco"></span>
-      </div>
-    <div class="container">
-        <button id="openMetaMaskButton">Abrir en MetaMask</button>
-        <button id="connectButton">Conectar MetaMask</button>
-        <button id="verifyTransactionButton">Verificar Transacción</button>
-        <div id="accountInfo"></div>
-        <input type="text" id="qrValue" placeholder="Dirección de destino o escanea un QR" />
-        <input type="text" id="amount" placeholder="Cantidad en CaliCoins" />
-        <button id="sendButton">Enviar CaliCoins</button>
-        <div id="qr-code"></div>
-        <div id="qrReader">
-            <div class="scan-bar"></div>
-            <video id="video"></video>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-three-bars" viewBox="0 0 16 16"><path d="M1 2.75A.75.75 0 0 1 1.75 2h12.5a.75.75 0 0 1 0 1.5H1.75A.75.75 0 0 1 1 2.75Zm0 5A.75.75 0 0 1 1.75 7h12.5a.75.75 0 0 1 0 1.5H1.75A.75.75 0 0 1 1 7.75ZM1.75 12h12.5a.75.75 0 0 1 0 1.5H1.75a.75.75 0 0 1 0-1.5Z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 16 16"><path d="M8.22 2.97a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l2.97-2.97H3.75a.75.75 0 0 1 0-1.5h7.44L8.22 4.03a.75.75 0 0 1 0-1.06Z"/></symbol>
+  <symbol id="i-shield-check" viewBox="0 0 16 16"><path d="m8.533.133 5.25 1.68A1.75 1.75 0 0 1 15 3.48V7c0 1.566-.32 3.182-1.303 4.682-.983 1.498-2.585 2.813-5.032 3.855a1.697 1.697 0 0 1-1.33 0c-2.447-1.042-4.049-2.357-5.032-3.855C1.32 10.182 1 8.566 1 7V3.48a1.75 1.75 0 0 1 1.217-1.667l5.25-1.68a1.748 1.748 0 0 1 1.066 0Zm-.61 1.429.001.001-5.25 1.68a.251.251 0 0 0-.174.237V7c0 1.36.275 2.666 1.057 3.859.784 1.194 2.121 2.342 4.366 3.298a.196.196 0 0 0 .154 0c2.245-.957 3.582-2.103 4.366-3.297C13.225 9.666 13.5 8.358 13.5 7V3.48a.25.25 0 0 0-.174-.238l-5.25-1.68a.25.25 0 0 0-.153 0ZM11.28 6.28l-3.5 3.5a.75.75 0 0 1-1.06 0l-1.5-1.5a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215l.97.97 2.97-2.97a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042Z"/></symbol>
+  <symbol id="i-device-mobile" viewBox="0 0 16 16"><path d="M3.75 0h8.5C13.216 0 14 .784 14 1.75v12.5A1.75 1.75 0 0 1 12.25 16h-8.5A1.75 1.75 0 0 1 2 14.25V1.75C2 .784 2.784 0 3.75 0ZM3.5 1.75v12.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25V1.75a.25.25 0 0 0-.25-.25h-8.5a.25.25 0 0 0-.25.25ZM8 13a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></symbol>
+  <symbol id="i-paper-airplane" viewBox="0 0 16 16"><path d="M.989 8 .064 2.68a1.342 1.342 0 0 1 1.85-1.462l13.402 5.744a1.13 1.13 0 0 1 0 2.076L1.913 14.782a1.343 1.343 0 0 1-1.85-1.463L.99 8Zm.603-5.288L2.38 7.25h4.87a.75.75 0 0 1 0 1.5H2.38l-.788 4.538L13.929 8Z"/></symbol>
+  <symbol id="i-link-external" viewBox="0 0 16 16"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1Z"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 16 16"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm1.5 0a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm10.28-1.72-4.5 4.5a.75.75 0 0 1-1.06 0l-2-2a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l1.47 1.47 3.97-3.97a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042Z"/></symbol>
+</svg>
+
+    <header class="site-header">
+        <div class="wrap header-row">
+            <a href="#top" class="wordmark" aria-label="CaliCoins inicio">Cali<span>Coins</span></a>
+            <nav class="nav-desktop" aria-label="Principal">
+                <a href="#como-funciona">Cómo funciona</a>
+                <a href="#wallet">Tu wallet</a>
+                <a href="#wallet" class="btn btn-secondary btn-sm">Abrir app</a>
+            </nav>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobileMenu">
+                <svg class="ico ico-open" width="18" height="18" aria-hidden="true"><use href="#i-three-bars"/></svg>
+                <svg class="ico ico-close" width="18" height="18" aria-hidden="true"><use href="#i-x"/></svg>
+            </button>
         </div>
-        <button id="startScan">Iniciar escaneo de QR</button>
-    </div>
+        <nav class="nav-mobile" id="mobileMenu" aria-label="Móvil" hidden>
+            <a href="#como-funciona">Cómo funciona</a>
+            <a href="#wallet">Tu wallet</a>
+        </nav>
+    </header>
 
-  
-    <!-- Footer adicional govco -->
-    <div class="govco-footer">
-      <div class="govco-data-front">
-        <div class="govco-footer-text">
-          <div class="row govco-nombre-entidad">
-            <div class="col-xs-12 col-lg-6">
-              <p class="govco-text-header-1">Nombre completo de la Sede electrónica</p>
+    <main id="top">
+        <section class="hero">
+            <div class="bg-grid hero-grid" aria-hidden="true"></div>
+            <div class="wrap hero-inner reveal">
+                <p class="eyebrow">01 —— Pagos QR · Red de pruebas</p>
+                <h1>Paga con QR en los eventos de <em>Cali.</em></h1>
+                <p class="lead">Conecta tu wallet MetaMask, escanea el código del comercio y envía CaliCoins en segundos. Todo verificable en Etherscan.</p>
+                <div class="hero-actions">
+                    <a href="#wallet" class="btn btn-primary">Empezar<svg class="ico" width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+                    <a href="#como-funciona" class="btn btn-secondary">Cómo funciona</a>
+                </div>
             </div>
-            <div class="col-xs-12 col-lg-5 govco-logo-div-a">
-              <span class="govco-logo-entidad"></span>
-            </div>
-          </div>
+        </section>
 
-          <div class="row col-xs-12 col-lg-7 govco-texto-sedes">
-            <p class="govco-text-header-2">Sede principal</p>
-            Dirección: xxxxxx xxx xxx <br class="govco-mostrar">
-            Departamento y municipio. <br>
-            Código Postal: xxxx <br>
-            Horario de atención: Lunes a viernes xx:xx a.m. - xx:xx p.m. <br>
-            Teléfono conmutador: +57(xx) xxx xx xx <br>
-            Línea gratuita: +57(xx) xxx xx xx <br>
-            Línea anticorrupción: +57(xx) xxx xx xx <br>
-            Correo institucional: <br class="govco-mostrar">
-            ministerio@ministerio.gov.co <br>
-            Correo de notificaciones judiciales: <br class="govco-mostrar">
-            judiciales@gov.co
-          </div>
+        <section class="section" id="como-funciona">
+            <div class="wrap">
+                <p class="eyebrow">02 —— Cómo funciona</p>
+                <h2 class="reveal">Tres pasos, <em>sin fricción.</em></h2>
+                <div class="steps">
+                    <article class="card card-lift reveal">
+                        <svg class="ico step-ico" width="20" height="20" aria-hidden="true"><use href="#i-device-mobile"/></svg>
+                        <span class="mono-num">01</span>
+                        <h3>Conecta MetaMask</h3>
+                        <p>Vincula tu wallet desde el navegador o ábrela desde el móvil.</p>
+                    </article>
+                    <article class="card card-lift reveal" style="--reveal-delay:80ms">
+                        <svg class="ico step-ico" width="20" height="20" aria-hidden="true"><use href="#i-paper-airplane"/></svg>
+                        <span class="mono-num">02</span>
+                        <h3>Escanea y envía</h3>
+                        <p>Lee el QR del destinatario, indica la cantidad y confirma el envío.</p>
+                    </article>
+                    <article class="card card-lift reveal" style="--reveal-delay:160ms">
+                        <svg class="ico step-ico" width="20" height="20" aria-hidden="true"><use href="#i-shield-check"/></svg>
+                        <span class="mono-num">03</span>
+                        <h3>Verifica en cadena</h3>
+                        <p>Consulta tu transacción en Etherscan cuando quieras.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
 
-          <div class="row col-xs-12 col-lg-7 govco-network">
-            <div class="govco-iconContainer">
-              <span class="icon govco-twitter-square"></span>
-              <span class="govco-link-modal">@Entidad</span>
-            </div>
-            <div class="govco-iconContainer">
-              <span class="icon govco-instagram-square"></span>
-              <span class="govco-link-modal">@Entidad</span>
-            </div>
-            <div class="govco-iconContainer">
-              <span class="icon govco-facebook-square"></span>
-              <span class="govco-link-modal">@Entidad</span>
-            </div>
-          </div>
+        <section class="section section-surface" id="wallet">
+            <div class="wrap">
+                <p class="eyebrow">03 —— Tu wallet</p>
+                <h2 class="reveal">Envía y recibe <em>CaliCoins.</em></h2>
+                <div class="container panel">
+                    <div class="group">
+                        <p class="group-label">Conexión</p>
+                        <div class="btn-row">
+                            <button id="openMetaMaskButton" class="btn btn-secondary">Abrir en MetaMask</button>
+                            <button id="connectButton" class="btn btn-primary">Conectar MetaMask</button>
+                            <button id="verifyTransactionButton" class="btn btn-secondary">Verificar Transacción<svg class="ico" width="14" height="14" aria-hidden="true"><use href="#i-link-external"/></svg></button>
+                        </div>
+                        <div id="accountInfo"></div>
+                    </div>
 
-          <div class="govco-listado-sedes">
-            <div class="row govco-sedes">
-              <div class="govco-sede-info col-xs-12 col-lg-6">
-                <p class="govco-text-header-2">Sede 1</p>
-                Dirección: xxxxxx xxx xxx Departamento y municipio. <br>
-                Horario de atención: Lunes a viernes xx:xx a.m. - xx:xx p.m.
-              </div>
-              <div class="govco-contacto-info col-xs-12 col-lg-6">
-                <p class="govco-text-header-3">Contacto</p>
-                Teléfono conmutador: +57(xx) xxx xx xx <br>
-                Correo institucional: ministerio@ministerio.gov.co
-              </div>
-            </div>
+                    <div class="group">
+                        <p class="group-label">Envío</p>
+                        <input type="text" id="qrValue" class="field" placeholder="Dirección de destino o escanea un QR" />
+                        <input type="text" id="amount" class="field" placeholder="Cantidad en CaliCoins" />
+                        <button id="sendButton" class="btn btn-primary btn-block">Enviar CaliCoins<svg class="ico" width="16" height="16" aria-hidden="true"><use href="#i-paper-airplane"/></svg></button>
+                    </div>
 
-            <div class="row govco-sedes">
-              <div class="govco-sede-info col-xs-12 col-lg-6">
-                <p class="govco-text-header-2">Sede 2</p>
-                Dirección: xxxxxx xxx xxx Departamento y municipio. <br>
-                Horario de atención: Lunes a viernes xx:xx a.m. - xx:xx p.m.
-              </div>
-              <div class="govco-contacto-info col-xs-12 col-lg-6">
-                <p class="govco-text-header-3">Contacto</p>
-                Teléfono conmutador: +57(xx) xxx xx xx <br>
-                Correo institucional: ministerio@ministerio.gov.co
-              </div>
+                    <div class="group group-qr">
+                        <p class="group-label">Código QR</p>
+                        <div id="qr-code"></div>
+                        <div id="qrReader">
+                            <div class="scan-bar"></div>
+                            <video id="video"></video>
+                        </div>
+                        <button id="startScan" class="btn btn-secondary">Iniciar escaneo de QR</button>
+                    </div>
+                </div>
             </div>
+        </section>
+    </main>
 
-            <div class="row govco-sedes">
-              <div class="govco-sede-info col-xs-12 col-lg-6">
-                <p class="govco-text-header-2">Sede 3</p>
-                Dirección: xxxxxx xxx xxx Departamento y municipio. <br>
-                Horario de atención: Lunes a viernes xx:xx a.m. - xx:xx p.m.
-              </div>
-              <div class="govco-contacto-info col-xs-12 col-lg-6">
-                <p class="govco-text-header-3">Contacto</p>
-                Teléfono conmutador: +57(xx) xxx xx xx <br>
-                Correo institucional: ministerio@ministerio.gov.co
-              </div>
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="footer-grid">
+                <div>
+                    <a href="#top" class="wordmark wordmark-lg" aria-label="CaliCoins inicio">Cali<span>Coins</span></a>
+                    <p class="by">by Zynex Labs</p>
+                    <p class="footer-note">Pagos QR con cripto para eventos de la ciudad. Hoy funciona en red de pruebas.</p>
+                </div>
+                <div>
+                    <p class="col-title">Producto</p>
+                    <a href="#como-funciona" class="col-link">Cómo funciona</a>
+                    <a href="#wallet" class="col-link">Tu wallet</a>
+                </div>
+                <div>
+                    <p class="col-title">Recursos</p>
+                    <a href="https://sepolia.etherscan.io/" target="_blank" rel="noopener noreferrer" class="col-link">Etherscan Sepolia</a>
+                    <a href="https://github.com/DevJhonnTorres/Calicoins" target="_blank" rel="noopener noreferrer" class="col-link">Repositorio</a>
+                </div>
             </div>
-          </div>
-
-          <div class="row govco-links-container">
-            <div class="govco-link-container mt-2">
-              <a class="govco-link-modal govco-link-modal-bold" href="#">Políticas</a>
-              <a class="govco-link-modal govco-link-modal-bold" href="#">Mapa del sitio</a>
-            </div>
-            <div class="govco-link-container mt-2">
-              <a class="govco-link-modal govco-link-modal-bold" href="#">Términos y condiciones</a> <br>
-            </div>
-            <div class="govco-link-container mt-2">
-              <a class="govco-link-modal govco-link-modal-bold" href="#">Accesibilidad</a>
-            </div>
-          </div>
+            <div class="footer-bar">CALICOINS · SEPOLIA · QR PAYMENTS</div>
         </div>
-      </div>
-
-      <div class="govco-footer-logo">
-        <div class="govco-logo-container">
-          <span class="govco-co"></span>
-          <span class="govco-separator"></span>
-          <span class="govco-logo"></span>
-        </div>
-      </div>
-    </div>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/web3@latest/dist/web3.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.qrcode/1.0/jquery.qrcode.min.js"></script>
     <script src="https://unpkg.com/@zxing/library@latest"></script>
     <script src="assets/js/script.js"></script>
+    <script src="assets/js/ui.js"></script>
 </body>
 </html>
